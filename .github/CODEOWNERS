@@ -13,6 +13,7 @@
 /databases/hello-app-cloud-spanner/ @yoshi-approver @GoogleCloudPlatform/dee-platform-ops
 /databases/gke-stateful-postgres/ @aburhan @pwschuurman @yoshi-approver @GoogleCloudPlatform/dee-platform-ops
 /quickstarts/whereami/ @theemadnes @yoshi-approver @GoogleCloudPlatform/dee-platform-ops
+/security/agent-identity/ @yt2985 @yoshi-approver @GoogleCloudPlatform/dee-platform-ops
 /security/language-vulns/ @yoshi-approver @GoogleCloudPlatform/dee-platform-ops
 /streaming/ @aburhan @pwschuurman @yoshi-approver @GoogleCloudPlatform/dee-platform-ops
 /windows/ @yoshi-approver @GoogleCloudPlatform/dee-platform-ops

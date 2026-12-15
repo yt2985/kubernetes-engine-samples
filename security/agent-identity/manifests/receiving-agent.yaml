@@ -1,0 +1,68 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Runs the receiving-agent sample (python/receiving_agent.py). Build the image
+# from the python directory, and replace the ALL_CAPS values.
+# [START gke_security_agent_identity_receiving_agent_manifest]
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: receiving-agent
+  namespace: NAMESPACE_NAME
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: receiving-agent
+  template:
+    metadata:
+      annotations:
+        iam.gke.io/identity: "spiffe://TRUST_DOMAIN/*"
+        iam.gke.io/inject-podcertificates: "true"
+      labels:
+        app: receiving-agent
+    spec:
+      serviceAccountName: RECEIVER_SERVICEACCOUNT_NAME
+      containers:
+      - name: agent
+        image: IMAGE_NAME
+        ports:
+        - containerPort: 8443
+          name: https-mtls
+        env:
+        - name: TRUST_DOMAIN
+          value: "TRUST_DOMAIN"
+        # The issuer of the calling agents' ID tokens.
+        - name: ISSUER
+          value: "https://sts.googleapis.com/v1/organizations/ORGANIZATION_ID/locations/global/workloadIdentityPools/TRUST_DOMAIN"
+        # The audience that the calling agents request for this agent.
+        - name: AUDIENCE
+          value: "https://receiving-agent.NAMESPACE_NAME.svc.cluster.local"
+        # The SPIFFE IDs of the agents that can call this agent, separated by commas.
+        - name: ALLOWED_CALLERS
+          value: "CALLER_SPIFFE_ID"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: receiving-agent
+  namespace: NAMESPACE_NAME
+spec:
+  selector:
+    app: receiving-agent
+  ports:
+  - name: https-mtls
+    port: 8443
+    targetPort: 8443
+# [END gke_security_agent_identity_receiving_agent_manifest]
